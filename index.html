@@ -1,328 +1,975 @@
-<div id="mindset-tool" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 1000px; margin: 0 auto; padding: 20px; background: white;">
-  <div id="app-container">
-    <div style="text-align: center; margin-bottom: 2rem;">
-      <h1 style="font-size: 2rem; font-weight: bold; color: #111827; margin-bottom: 1rem;">
-        Individual-to-Team Mindset Decision Tree
-      </h1>
-      <p style="font-size: 1.125rem; color: #6b7280; max-width: 600px; margin: 0 auto;">
-        Navigate complex leadership scenarios and discover when to apply individual expertise versus team development approaches.
-      </p>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Individual-to-Team Mindset Decision Tree</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            line-height: 1.6;
+            color: #2d3748;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            background: white;
+            min-height: 100vh;
+            box-shadow: 0 0 50px rgba(0,0,0,0.1);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding: 2rem;
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: white;
+            border-radius: 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="white" opacity="0.1"/><circle cx="75" cy="75" r="1" fill="white" opacity="0.1"/><circle cx="50" cy="10" r="0.5" fill="white" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+            pointer-events: none;
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .scenario-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .scenario-card {
+            background: white;
+            border-radius: 1rem;
+            padding: 2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid #e2e8f0;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .scenario-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #f59e0b, #ef4444, #8b5cf6);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .scenario-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            border-color: #4f46e5;
+        }
+
+        .scenario-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .scenario-card.completed {
+            border-color: #10b981;
+            background: linear-gradient(135deg, #ecfdf5 0%, #f0fdf4 100%);
+        }
+
+        .scenario-card.completed::before {
+            background: #10b981;
+            transform: scaleX(1);
+        }
+
+        .scenario-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .scenario-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin-right: 1rem;
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: white;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+        }
+
+        .scenario-card.completed .scenario-icon {
+            background: linear-gradient(135deg, #10b981, #059669);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .scenario-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #1a202c;
+            flex-grow: 1;
+        }
+
+        .completed-badge {
+            background: #10b981;
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .scenario-subtitle {
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 0.75rem;
+            font-size: 1.1rem;
+        }
+
+        .scenario-description {
+            color: #718096;
+            margin-bottom: 1rem;
+            line-height: 1.6;
+        }
+
+        .scenario-context {
+            background: linear-gradient(135deg, #eff6ff, #dbeafe);
+            color: #1e40af;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border-left: 4px solid #3b82f6;
+        }
+
+        .question-container {
+            background: white;
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e2e8f0;
+        }
+
+        .question-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1a202c;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .question-title::before {
+            content: '❓';
+            margin-right: 0.75rem;
+            font-size: 1.2rem;
+        }
+
+        .question-text {
+            color: #4a5568;
+            margin-bottom: 2rem;
+            font-size: 1.1rem;
+        }
+
+        .option-button {
+            width: 100%;
+            text-align: left;
+            padding: 1.5rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 0.75rem;
+            margin-bottom: 1rem;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(79, 70, 229, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .option-button:hover {
+            border-color: #4f46e5;
+            background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+            transform: translateX(8px);
+            box-shadow: 0 8px 25px rgba(79, 70, 229, 0.15);
+        }
+
+        .option-button:hover::before {
+            left: 100%;
+        }
+
+        .option-arrow {
+            color: #9ca3af;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+        }
+
+        .option-button:hover .option-arrow {
+            color: #4f46e5;
+            transform: translateX(4px);
+        }
+
+        .progress-section {
+            margin-bottom: 2rem;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .scenario-title-main {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #1a202c;
+        }
+
+        .progress-text {
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            background: #e2e8f0;
+            border-radius: 9999px;
+            height: 8px;
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, #4f46e5, #7c3aed);
+            height: 100%;
+            border-radius: 9999px;
+            transition: width 0.5s ease;
+            box-shadow: 0 0 10px rgba(79, 70, 229, 0.5);
+        }
+
+        .context-box {
+            background: linear-gradient(135deg, #fef3c7, #fde68a);
+            border: 2px solid #f59e0b;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            border-left: 6px solid #f59e0b;
+        }
+
+        .feedback-container {
+            background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+            border: 2px solid #10b981;
+            padding: 2rem;
+            border-radius: 1rem;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .feedback-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .feedback-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            margin-right: 1.5rem;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);
+        }
+
+        .feedback-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #065f46;
+        }
+
+        .decision-path {
+            background: #f8fafc;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            border-left: 4px solid #4f46e5;
+        }
+
+        .decision-path-title {
+            font-weight: 700;
+            color: #1a202c;
+            margin-bottom: 0.75rem;
+            font-size: 1.1rem;
+        }
+
+        .decision-response {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .response-text {
+            color: #1e40af;
+            font-weight: 600;
+            flex-grow: 1;
+        }
+
+        .mindset-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .mindset-team {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .mindset-individual {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: white;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .button {
+            padding: 1rem 2rem;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 0.5rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            font-size: 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            transition: all 0.3s ease;
+            transform: translate(-50%, -50%);
+        }
+
+        .button:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .button-primary {
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: white;
+            border: none;
+            box-shadow: 0 8px 25px rgba(79, 70, 229, 0.3);
+        }
+
+        .button-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 35px rgba(79, 70, 229, 0.4);
+        }
+
+        .button-secondary {
+            background: white;
+            color: #4a5568;
+            border: 2px solid #e2e8f0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .button-secondary:hover {
+            background: #f8fafc;
+            border-color: #cbd5e0;
+            transform: translateY(-2px);
+        }
+
+        .pattern-analysis {
+            background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+            padding: 2rem;
+            border-radius: 1rem;
+            margin-top: 2rem;
+            border: 1px solid #cbd5e0;
+        }
+
+        .pattern-title {
+            display: flex;
+            align-items: center;
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            color: #1a202c;
+        }
+
+        .pattern-icon {
+            margin-right: 0.75rem;
+            font-size: 1.5rem;
+        }
+
+        .pattern-bars {
+            display: flex;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .pattern-bar {
+            flex: 1;
+        }
+
+        .pattern-bar-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .pattern-bar-track {
+            width: 100%;
+            background: #e2e8f0;
+            border-radius: 9999px;
+            height: 12px;
+            overflow: hidden;
+        }
+
+        .pattern-bar-fill {
+            height: 100%;
+            border-radius: 9999px;
+            transition: width 0.8s ease;
+            position: relative;
+        }
+
+        .pattern-bar-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .pattern-individual {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+        }
+
+        .pattern-team {
+            background: linear-gradient(135deg, #10b981, #059669);
+        }
+
+        .back-button {
+            text-align: center;
+            margin-top: 2rem;
+        }
+
+        .back-link {
+            color: #4f46e5;
+            text-decoration: none;
+            font-size: 1rem;
+            font-weight: 600;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .back-link:hover {
+            background: #eff6ff;
+            color: #3730a3;
+            transform: translateX(-4px);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+            
+            .title {
+                font-size: 2rem;
+            }
+            
+            .scenario-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+            
+            .pattern-bars {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="app-container">
+            <div class="header">
+                <div class="header-content">
+                    <h1 class="title">Individual-to-Team Mindset Decision Tree</h1>
+                    <p class="subtitle">Navigate complex leadership scenarios and discover when to apply individual expertise versus team development approaches.</p>
+                </div>
+            </div>
+
+            <div id="scenario-selection" class="scenario-grid">
+                <div class="scenario-card" data-scenario="A">
+                    <div class="scenario-header">
+                        <div class="scenario-icon">⚠️</div>
+                        <h3 class="scenario-title">Scenario A</h3>
+                        <span class="completed-badge" style="display: none;">Completed</span>
+                    </div>
+                    <h4 class="scenario-subtitle">Emergency Coordination Crisis</h4>
+                    <p class="scenario-description">During a multi-agency emergency drill, you notice significant coordination problems between fire, police, and medical teams. Communication is breaking down, resources are being duplicated, and response times are suffering.</p>
+                    <div class="scenario-context">Multi-agency emergency response drill</div>
+                </div>
+
+                <div class="scenario-card" data-scenario="B">
+                    <div class="scenario-header">
+                        <div class="scenario-icon">👤</div>
+                        <h3 class="scenario-title">Scenario B</h3>
+                        <span class="completed-badge" style="display: none;">Completed</span>
+                    </div>
+                    <h4 class="scenario-subtitle">New Team Member Struggles</h4>
+                    <p class="scenario-description">A recently hired emergency responder is having difficulty with standard operating procedures. They're competent but seem overwhelmed by the complexity of coordinated response protocols.</p>
+                    <div class="scenario-context">Team development and training</div>
+                </div>
+
+                <div class="scenario-card" data-scenario="C">
+                    <div class="scenario-header">
+                        <div class="scenario-icon">📈</div>
+                        <h3 class="scenario-title">Scenario C</h3>
+                        <span class="completed-badge" style="display: none;">Completed</span>
+                    </div>
+                    <h4 class="scenario-subtitle">Critical System Failure</h4>
+                    <p class="scenario-description">The primary communication system has failed during an active incident response. Teams are scattered, and you have the technical expertise to fix it quickly, but it would take you away from coordinating the overall response.</p>
+                    <div class="scenario-context">Technical crisis during active response</div>
+                </div>
+            </div>
+
+            <div id="assessment-container" style="display: none;">
+                <div class="progress-section">
+                    <div class="progress-header">
+                        <h2 id="scenario-title-main" class="scenario-title-main"></h2>
+                        <span id="progress-text" class="progress-text"></span>
+                    </div>
+                    
+                    <div class="progress-bar-container">
+                        <div id="progress-bar" class="progress-bar" style="width: 0%;"></div>
+                    </div>
+
+                    <div id="context-box" class="context-box"></div>
+                </div>
+
+                <div class="question-container">
+                    <h3 id="question-title" class="question-title"></h3>
+                    <p id="question-text" class="question-text"></p>
+                    <div id="options-container"></div>
+                </div>
+
+                <div id="back-section" class="back-button" style="display: none;">
+                    <a href="#" id="back-button" class="back-link">← Go back to previous question</a>
+                </div>
+            </div>
+
+            <div id="feedback-container" style="display: none;">
+                <div style="text-align: center; margin-bottom: 2rem;">
+                    <h2 id="feedback-title" style="font-size: 2rem; font-weight: bold; color: #1a202c; margin-bottom: 0.5rem;">Assessment Complete</h2>
+                    <p id="feedback-scenario" style="color: #4a5568; font-size: 1.2rem;"></p>
+                </div>
+
+                <div id="recommendation-box" class="feedback-container">
+                    <div class="feedback-header">
+                        <div id="recommendation-icon" class="feedback-icon"></div>
+                        <h3 id="recommendation-title" class="feedback-title"></h3>
+                    </div>
+                    <p id="recommendation-description" style="color: #065f46; font-size: 1.1rem; line-height: 1.6;"></p>
+                </div>
+
+                <div id="decision-path" style="margin-bottom: 2rem;">
+                    <h3 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 1.5rem; color: #1a202c;">Your Decision Path:</h3>
+                    <div id="path-container"></div>
+                </div>
+
+                <div style="text-align: center;">
+                    <button id="new-scenario-btn" class="button button-primary">✨ Try Another Scenario</button>
+                    <button id="restart-btn" class="button button-secondary">🔄 Restart This Scenario</button>
+                </div>
+            </div>
+
+            <div id="pattern-analysis" class="pattern-analysis" style="display: none;">
+                <h3 class="pattern-title">
+                    <span class="pattern-icon">📊</span>
+                    Your Pattern Analysis
+                </h3>
+                <div id="pattern-content"></div>
+            </div>
+        </div>
     </div>
 
-    <div id="scenario-selection" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
-      <div class="scenario-card" data-scenario="A" style="padding: 1.5rem; border: 2px solid #e5e7eb; border-radius: 0.5rem; cursor: pointer; transition: all 0.2s; background: white;">
-        <div style="display: flex; align-items: center; margin-bottom: 0.75rem;">
-          <span style="font-size: 1.5rem; margin-right: 0.75rem;">⚠️</span>
-          <h3 style="font-size: 1.25rem; font-weight: 600; color: #111827; margin: 0;">Scenario A</h3>
-        </div>
-        <h4 style="font-weight: 500; color: #111827; margin-bottom: 0.5rem;">Emergency Coordination Crisis</h4>
-        <p style="color: #6b7280; font-size: 0.875rem; margin-bottom: 0.75rem;">During a multi-agency emergency drill, you notice significant coordination problems between fire, police, and medical teams.</p>
-        <div style="font-size: 0.75rem; color: #3b82f6; font-weight: 500;">Multi-agency emergency response drill</div>
-      </div>
+    <script>
+        // [Same JavaScript code as before - keeping it identical for functionality]
+        const scenarios = {
+            A: {
+                title: "Emergency Coordination Crisis",
+                description: "During a multi-agency emergency drill, you notice significant coordination problems between fire, police, and medical teams. Communication is breaking down, resources are being duplicated, and response times are suffering.",
+                context: "Multi-agency emergency response drill"
+            },
+            B: {
+                title: "New Team Member Struggles", 
+                description: "A recently hired emergency responder is having difficulty with standard operating procedures. They're competent but seem overwhelmed by the complexity of coordinated response protocols.",
+                context: "Team development and training"
+            },
+            C: {
+                title: "Critical System Failure",
+                description: "The primary communication system has failed during an active incident response. Teams are scattered, and you have the technical expertise to fix it quickly, but it would take you away from coordinating the overall response.",
+                context: "Technical crisis during active response"
+            }
+        };
 
-      <div class="scenario-card" data-scenario="B" style="padding: 1.5rem; border: 2px solid #e5e7eb; border-radius: 0.5rem; cursor: pointer; transition: all 0.2s; background: white;">
-        <div style="display: flex; align-items: center; margin-bottom: 0.75rem;">
-          <span style="font-size: 1.5rem; margin-right: 0.75rem;">👤</span>
-          <h3 style="font-size: 1.25rem; font-weight: 600; color: #111827; margin: 0;">Scenario B</h3>
-        </div>
-        <h4 style="font-weight: 500; color: #111827; margin-bottom: 0.5rem;">New Team Member Struggles</h4>
-        <p style="color: #6b7280; font-size: 0.875rem; margin-bottom: 0.75rem;">A recently hired emergency responder is having difficulty with standard operating procedures.</p>
-        <div style="font-size: 0.75rem; color: #3b82f6; font-weight: 500;">Team development and training</div>
-      </div>
+        const questions = {
+            challenge: {
+                title: "Challenge Type Assessment",
+                question: "What is the primary challenge facing you in this situation?",
+                options: [
+                    { id: 'technical', text: "Technical problem requiring specific expertise", mindset: 'individual', explanation: "This suggests an individual contributor approach may be most effective initially." },
+                    { id: 'coordination', text: "Coordination challenge involving multiple people/teams", mindset: 'team', explanation: "This indicates a team leader approach would be more appropriate." },
+                    { id: 'capability', text: "Capability development need across the organization", mindset: 'team', explanation: "This clearly calls for a team leader mindset focused on building others." }
+                ]
+            },
+            success: {
+                title: "Success Definition Assessment", 
+                question: "What would success look like in this scenario?",
+                options: [
+                    { id: 'efficient', text: "Problem solved efficiently with minimal disruption", mindset: 'individual', explanation: "Focusing on efficiency often favors individual expertise application." },
+                    { id: 'capability', text: "Team capability improved for future similar situations", mindset: 'team', explanation: "This outcome requires a team leader approach to develop others." },
+                    { id: 'sustainable', text: "Sustainable solution that doesn't depend on your direct involvement", mindset: 'team', explanation: "Sustainable solutions require building team capabilities and systems." }
+                ]
+            },
+            timeframe: {
+                title: "Time Horizon Assessment",
+                question: "What are the time constraints and broader implications?", 
+                options: [
+                    { id: 'immediate', text: "Immediate solution needed - you have clear expertise to resolve it", mindset: 'individual', explanation: "Urgent situations with clear expertise may warrant individual action." },
+                    { id: 'longterm', text: "Long-term capability building is more important than immediate fix", mindset: 'team', explanation: "Long-term thinking favors developing team capabilities." },
+                    { id: 'recurring', text: "This is a recurring issue requiring sustainable solution", mindset: 'team', explanation: "Recurring problems need team-based solutions to prevent future occurrences." }
+                ]
+            }
+        };
 
-      <div class="scenario-card" data-scenario="C" style="padding: 1.5rem; border: 2px solid #e5e7eb; border-radius: 0.5rem; cursor: pointer; transition: all 0.2s; background: white;">
-        <div style="display: flex; align-items: center; margin-bottom: 0.75rem;">
-          <span style="font-size: 1.5rem; margin-right: 0.75rem;">📈</span>
-          <h3 style="font-size: 1.25rem; font-weight: 600; color: #111827; margin: 0;">Scenario C</h3>
-        </div>
-        <h4 style="font-weight: 500; color: #111827; margin-bottom: 0.5rem;">Critical System Failure</h4>
-        <p style="color: #6b7280; font-size: 0.875rem; margin-bottom: 0.75rem;">The primary communication system has failed during an active incident response.</p>
-        <div style="font-size: 0.75rem; color: #3b82f6; font-weight: 500;">Technical crisis during active response</div>
-      </div>
-    </div>
+        let currentScenario = null;
+        let responses = {};
+        let currentQuestionIndex = 0;
+        let patterns = { individual: 0, team: 0 };
+        let completedScenarios = [];
+        const questionKeys = Object.keys(questions);
 
-    <div id="assessment-container" style="display: none;">
-      <div id="progress-section" style="margin-bottom: 1.5rem;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-          <h2 id="scenario-title" style="font-size: 1.5rem; font-weight: bold; color: #111827; margin: 0;"></h2>
-          <span id="progress-text" style="font-size: 0.875rem; color: #6b7280;"></span>
-        </div>
-        <div style="width: 100%; background: #e5e7eb; border-radius: 9999px; height: 0.5rem; margin-bottom: 1rem;">
-          <div id="progress-bar" style="background: #3b82f6; height: 100%; border-radius: 9999px; width: 0%; transition: width 0.3s;"></div>
-        </div>
-        <div id="scenario-context" style="background: #eff6ff; border: 1px solid #bfdbfe; padding: 1rem; border-radius: 0.5rem;"></div>
-      </div>
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.scenario-card');
+            cards.forEach(card => {
+                card.addEventListener('click', function() {
+                    startScenario(this.dataset.scenario);
+                });
+            });
 
-      <div id="question-container" style="background: white; border: 1px solid #e5e7eb; padding: 1.5rem; border-radius: 0.5rem;">
-        <h3 id="question-title" style="font-size: 1.25rem; font-weight: 600; color: #111827; margin-bottom: 0.5rem;"></h3>
-        <p id="question-text" style="color: #6b7280; margin-bottom: 1.5rem;"></p>
-        <div id="options-container"></div>
-      </div>
+            updatePatternDisplay();
+        });
 
-      <div id="back-section" style="text-align: center; margin-top: 1.5rem; display: none;">
-        <a href="#" id="back-button" style="color: #3b82f6; text-decoration: none; font-size: 0.875rem;">← Go back to previous question</a>
-      </div>
-    </div>
+        function startScenario(scenarioKey) {
+            currentScenario = scenarioKey;
+            responses = {};
+            currentQuestionIndex = 0;
+            
+            document.getElementById('scenario-selection').style.display = 'none';
+            document.getElementById('assessment-container').style.display = 'block';
+            document.getElementById('feedback-container').style.display = 'none';
+            
+            document.getElementById('scenario-title-main').textContent = `Scenario ${scenarioKey}: ${scenarios[scenarioKey].title}`;
+            document.getElementById('context-box').textContent = scenarios[scenarioKey].description;
+            
+            showQuestion();
+        }
 
-    <div id="feedback-container" style="display: none;">
-      <div style="text-align: center; margin-bottom: 2rem;">
-        <h2 id="feedback-title" style="font-size: 1.5rem; font-weight: bold; color: #111827; margin-bottom: 0.5rem;">Assessment Complete</h2>
-        <p id="feedback-scenario" style="color: #6b7280;"></p>
-      </div>
+        function showQuestion() {
+            const questionKey = questionKeys[currentQuestionIndex];
+            const question = questions[questionKey];
+            
+            document.getElementById('progress-text').textContent = `Question ${currentQuestionIndex + 1} of ${questionKeys.length}`;
+            document.getElementById('progress-bar').style.width = `${(currentQuestionIndex / questionKeys.length) * 100}%`;
+            
+            document.getElementById('question-title').textContent = question.title;
+            document.getElementById('question-text').textContent = question.question;
+            
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach(option => {
+                const button = document.createElement('button');
+                button.className = 'option-button';
+                button.innerHTML = `
+                    <span>${option.text}</span>
+                    <span class="option-arrow">→</span>
+                `;
+                button.addEventListener('click', function() {
+                    handleResponse(questionKey, option);
+                });
+                optionsContainer.appendChild(button);
+            });
 
-      <div id="recommendation-box" style="background: #f0fdf4; border: 1px solid #bbf7d0; padding: 1.5rem; border-radius: 0.5rem; margin-bottom: 1.5rem;">
-        <div style="display: flex; align-items: center; margin-bottom: 1rem;">
-          <span id="recommendation-icon" style="font-size: 2rem; margin-right: 0.75rem;"></span>
-          <h3 id="recommendation-title" style="font-size: 1.25rem; font-weight: 600; margin: 0;"></h3>
-        </div>
-        <p id="recommendation-description" style="color: #374151; margin: 0;"></p>
-      </div>
+            document.getElementById('back-section').style.display = currentQuestionIndex > 0 ? 'block' : 'none';
+        }
 
-      <div id="decision-path" style="margin-bottom: 2rem;">
-        <h3 style="font-size: 1.125rem; font-weight: 600; margin-bottom: 1rem;">Your Decision Path:</h3>
-        <div id="path-container"></div>
-      </div>
+        function handleResponse(questionKey, option) {
+            responses[questionKey] = option;
+            currentQuestionIndex++;
+            
+            if (currentQuestionIndex >= questionKeys.length) {
+                showFeedback();
+            } else {
+                showQuestion();
+            }
+        }
 
-      <div style="text-align: center;">
-        <button id="new-scenario-btn" style="padding: 0.75rem 1.5rem; background: #3b82f6; color: white; border: none; border-radius: 0.5rem; font-weight: 500; cursor: pointer; margin: 0.5rem;">Try Another Scenario</button>
-        <button id="restart-btn" style="padding: 0.75rem 1.5rem; background: white; color: #374151; border: 1px solid #d1d5db; border-radius: 0.5rem; font-weight: 500; cursor: pointer; margin: 0.5rem;">Restart This Scenario</button>
-      </div>
-    </div>
-  </div>
-</div>
+        function showFeedback() {
+            document.getElementById('assessment-container').style.display = 'none';
+            document.getElementById('feedback-container').style.display = 'block';
+            
+            document.getElementById('feedback-scenario').textContent = scenarios[currentScenario].title;
+            
+            const responseArray = Object.values(responses);
+            const individualCount = responseArray.filter(r => r.mindset === 'individual').length;
+            const teamCount = responseArray.filter(r => r.mindset === 'team').length;
+            
+            // Update overall patterns
+            patterns.individual += individualCount;
+            patterns.team += teamCount;
+            
+            if (!completedScenarios.includes(currentScenario)) {
+                completedScenarios.push(currentScenario);
+                markScenarioComplete(currentScenario);
+            }
+            
+            let recommendation;
+            if (teamCount > individualCount) {
+                recommendation = {
+                    icon: '👥',
+                    title: 'Team Leader Approach',
+                    description: 'Your responses indicate this situation calls for a team leader mindset. Focus on developing others, building sustainable systems, and coordinating collective action.'
+                };
+            } else if (individualCount > teamCount) {
+                recommendation = {
+                    icon: '👤', 
+                    title: 'Individual Contributor Approach',
+                    description: 'Your responses suggest an individual contributor approach may be most effective here. Apply your expertise directly while looking for opportunities to transition to team development.'
+                };
+            } else {
+                recommendation = {
+                    icon: '⚖️',
+                    title: 'Hybrid Approach', 
+                    description: 'Your responses indicate a balanced approach. Consider starting with individual action for immediate needs, then shifting to team development for long-term sustainability.'
+                };
+            }
+            
+            document.getElementById('recommendation-icon').textContent = recommendation.icon;
+            document.getElementById('recommendation-title').textContent = recommendation.title;
+            document.getElementById('recommendation-description').textContent = recommendation.description;
+            
+            const pathContainer = document.getElementById('path-container');
+            pathContainer.innerHTML = '';
+            
+            Object.entries(questions).forEach(([key, question]) => {
+                const response = responses[key];
+                if (!response) return;
+                
+                const pathItem = document.createElement('div');
+                pathItem.className = 'decision-path';
+                pathItem.innerHTML = `
+                    <h4 class="decision-path-title">${question.title}</h4>
+                    <p style="font-size: 0.95rem; color: #4a5568; margin-bottom: 0.75rem;">${question.question}</p>
+                    <div class="decision-response">
+                        <span class="response-text">${response.text}</span>
+                        <span class="mindset-badge ${response.mindset === 'team' ? 'mindset-team' : 'mindset-individual'}">${response.mindset === 'team' ? 'Team Leader' : 'Individual Contributor'}</span>
+                    </div>
+                    <p style="font-size: 0.9rem; color: #718096; margin-top: 0.75rem;">${response.explanation}</p>
+                `;
+                pathContainer.appendChild(pathItem);
+            });
 
-<script>
-(function() {
-  const scenarios = {
-    A: {
-      title: "Emergency Coordination Crisis",
-      description: "During a multi-agency emergency drill, you notice significant coordination problems between fire, police, and medical teams. Communication is breaking down, resources are being duplicated, and response times are suffering.",
-      context: "Multi-agency emergency response drill"
-    },
-    B: {
-      title: "New Team Member Struggles", 
-      description: "A recently hired emergency responder is having difficulty with standard operating procedures. They're competent but seem overwhelmed by the complexity of coordinated response protocols.",
-      context: "Team development and training"
-    },
-    C: {
-      title: "Critical System Failure",
-      description: "The primary communication system has failed during an active incident response. Teams are scattered, and you have the technical expertise to fix it quickly, but it would take you away from coordinating the overall response.",
-      context: "Technical crisis during active response"
-    }
-  };
+            updatePatternDisplay();
+        }
 
-  const questions = {
-    challenge: {
-      title: "Challenge Type Assessment",
-      question: "What is the primary challenge facing you in this situation?",
-      options: [
-        { id: 'technical', text: "Technical problem requiring specific expertise", mindset: 'individual', explanation: "This suggests an individual contributor approach may be most effective initially." },
-        { id: 'coordination', text: "Coordination challenge involving multiple people/teams", mindset: 'team', explanation: "This indicates a team leader approach would be more appropriate." },
-        { id: 'capability', text: "Capability development need across the organization", mindset: 'team', explanation: "This clearly calls for a team leader mindset focused on building others." }
-      ]
-    },
-    success: {
-      title: "Success Definition Assessment", 
-      question: "What would success look like in this scenario?",
-      options: [
-        { id: 'efficient', text: "Problem solved efficiently with minimal disruption", mindset: 'individual', explanation: "Focusing on efficiency often favors individual expertise application." },
-        { id: 'capability', text: "Team capability improved for future similar situations", mindset: 'team', explanation: "This outcome requires a team leader approach to develop others." },
-        { id: 'sustainable', text: "Sustainable solution that doesn't depend on your direct involvement", mindset: 'team', explanation: "Sustainable solutions require building team capabilities and systems." }
-      ]
-    },
-    timeframe: {
-      title: "Time Horizon Assessment",
-      question: "What are the time constraints and broader implications?", 
-      options: [
-        { id: 'immediate', text: "Immediate solution needed - you have clear expertise to resolve it", mindset: 'individual', explanation: "Urgent situations with clear expertise may warrant individual action." },
-        { id: 'longterm', text: "Long-term capability building is more important than immediate fix", mindset: 'team', explanation: "Long-term thinking favors developing team capabilities." },
-        { id: 'recurring', text: "This is a recurring issue requiring sustainable solution", mindset: 'team', explanation: "Recurring problems need team-based solutions to prevent future occurrences." }
-      ]
-    }
-  };
+        function markScenarioComplete(scenarioKey) {
+            const card = document.querySelector(`[data-scenario="${scenarioKey}"]`);
+            const badge = card.querySelector('.completed-badge');
+            card.classList.add('completed');
+            badge.style.display = 'block';
+        }
 
-  let currentScenario = null;
-  let responses = {};
-  let currentQuestionIndex = 0;
-  const questionKeys = Object.keys(questions);
+        function updatePatternDisplay() {
+            const total = patterns.individual + patterns.team;
+            if (total === 0) {
+                document.getElementById('pattern-analysis').style.display = 'none';
+                return;
+            }
 
-  // Add hover effects
-  document.addEventListener('DOMContentLoaded', function() {
-    const cards = document.querySelectorAll('.scenario-card');
-    cards.forEach(card => {
-      card.addEventListener('mouseenter', function() {
-        this.style.borderColor = '#3b82f6';
-        this.style.boxShadow = '0 10px 15px -3px rgba(0, 0, 0, 0.1)';
-      });
-      card.addEventListener('mouseleave', function() {
-        this.style.borderColor = '#e5e7eb';
-        this.style.boxShadow = 'none';
-      });
-      card.addEventListener('click', function() {
-        startScenario(this.dataset.scenario);
-      });
-    });
-  });
+            document.getElementById('pattern-analysis').style.display = 'block';
+            
+            const individualPercent = Math.round((patterns.individual / total) * 100);
+            const teamPercent = Math.round((patterns.team / total) * 100);
+            
+            let analysis = "";
+            if (individualPercent > 70) {
+                analysis = "You tend to default to individual contributor approaches. Consider looking for more opportunities to develop team capabilities and sustainable solutions.";
+            } else if (teamPercent > 70) {
+                analysis = "You consistently favor team leader approaches. Ensure you're not overlooking situations where direct individual action might be more appropriate.";
+            } else {
+                analysis = "You show good balance between individual and team approaches. Continue to assess each situation based on its specific needs.";
+            }
+            
+            document.getElementById('pattern-content').innerHTML = `
+                <div class="pattern-bars">
+                    <div class="pattern-bar">
+                        <div class="pattern-bar-header">
+                            <span>Individual Approach</span>
+                            <span>${individualPercent}%</span>
+                        </div>
+                        <div class="pattern-bar-track">
+                            <div class="pattern-bar-fill pattern-individual" style="width: ${individualPercent}%;"></div>
+                        </div>
+                    </div>
+                    <div class="pattern-bar">
+                        <div class="pattern-bar-header">
+                            <span>Team Approach</span>
+                            <span>${teamPercent}%</span>
+                        </div>
+                        <div class="pattern-bar-track">
+                            <div class="pattern-bar-fill pattern-team" style="width: ${teamPercent}%;"></div>
+                        </div>
+                    </div>
+                </div>
+                <p style="color: #4a5568; line-height: 1.6;">${analysis}</p>
+            `;
+            
+            // Show pattern analysis on main screen
+            const mainScreen = document.getElementById('scenario-selection');
+            if (mainScreen.style.display !== 'none') {
+                const existingPattern = document.querySelector('.main-pattern-analysis');
+                if (existingPattern) {
+                    existingPattern.remove();
+                }
+                
+                const patternDiv = document.createElement('div');
+                patternDiv.className = 'pattern-analysis main-pattern-analysis';
+                patternDiv.innerHTML = document.getElementById('pattern-content').innerHTML;
+                patternDiv.insertAdjacentHTML('afterbegin', '<h3 class="pattern-title"><span class="pattern-icon">📊</span>Your Pattern Analysis</h3>');
+                
+                mainScreen.parentNode.insertBefore(patternDiv, mainScreen.nextSibling);
+            }
+        }
 
-  function startScenario(scenarioKey) {
-    currentScenario = scenarioKey;
-    responses = {};
-    currentQuestionIndex = 0;
-    
-    document.getElementById('scenario-selection').style.display = 'none';
-    document.getElementById('assessment-container').style.display = 'block';
-    document.getElementById('feedback-container').style.display = 'none';
-    
-    document.getElementById('scenario-title').textContent = `Scenario ${scenarioKey}: ${scenarios[scenarioKey].title}`;
-    document.getElementById('scenario-context').textContent = scenarios[scenarioKey].description;
-    
-    showQuestion();
-  }
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('back-button').addEventListener('click', function(e) {
+                e.preventDefault();
+                if (currentQuestionIndex > 0) {
+                    currentQuestionIndex--;
+                    const lastKey = questionKeys[currentQuestionIndex];
+                    delete responses[lastKey];
+                    showQuestion();
+                }
+            });
 
-  function showQuestion() {
-    const questionKey = questionKeys[currentQuestionIndex];
-    const question = questions[questionKey];
-    
-    document.getElementById('progress-text').textContent = `Question ${currentQuestionIndex + 1} of ${questionKeys.length}`;
-    document.getElementById('progress-bar').style.width = `${(currentQuestionIndex / questionKeys.length) * 100}%`;
-    
-    document.getElementById('question-title').textContent = question.title;
-    document.getElementById('question-text').textContent = question.question;
-    
-    const optionsContainer = document.getElementById('options-container');
-    optionsContainer.innerHTML = '';
-    
-    question.options.forEach(option => {
-      const button = document.createElement('button');
-      button.style.cssText = `
-        width: 100%;
-        text-align: left;
-        padding: 1rem;
-        border: 1px solid #e5e7eb;
-        border-radius: 0.5rem;
-        margin-bottom: 0.75rem;
-        background: white;
-        cursor: pointer;
-        transition: all 0.2s;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-      `;
-      button.innerHTML = `
-        <span>${option.text}</span>
-        <span style="color: #6b7280;">→</span>
-      `;
-      button.addEventListener('mouseenter', function() {
-        this.style.borderColor = '#3b82f6';
-        this.style.background = '#eff6ff';
-      });
-      button.addEventListener('mouseleave', function() {
-        this.style.borderColor = '#e5e7eb';
-        this.style.background = 'white';
-      });
-      button.addEventListener('click', function() {
-        handleResponse(questionKey, option);
-      });
-      optionsContainer.appendChild(button);
-    });
+            document.getElementById('new-scenario-btn').addEventListener('click', function() {
+                document.getElementById('scenario-selection').style.display = 'grid';
+                document.getElementById('assessment-container').style.display = 'none';
+                document.getElementById('feedback-container').style.display = 'none';
+            });
 
-    document.getElementById('back-section').style.display = currentQuestionIndex > 0 ? 'block' : 'none';
-  }
-
-  function handleResponse(questionKey, option) {
-    responses[questionKey] = option;
-    currentQuestionIndex++;
-    
-    if (currentQuestionIndex >= questionKeys.length) {
-      showFeedback();
-    } else {
-      showQuestion();
-    }
-  }
-
-  function showFeedback() {
-    document.getElementById('assessment-container').style.display = 'none';
-    document.getElementById('feedback-container').style.display = 'block';
-    
-    document.getElementById('feedback-scenario').textContent = scenarios[currentScenario].title;
-    
-    const responseArray = Object.values(responses);
-    const individualCount = responseArray.filter(r => r.mindset === 'individual').length;
-    const teamCount = responseArray.filter(r => r.mindset === 'team').length;
-    
-    let recommendation;
-    if (teamCount > individualCount) {
-      recommendation = {
-        icon: '👥',
-        title: 'Team Leader Approach',
-        description: 'Your responses indicate this situation calls for a team leader mindset. Focus on developing others, building sustainable systems, and coordinating collective action.'
-      };
-    } else if (individualCount > teamCount) {
-      recommendation = {
-        icon: '👤', 
-        title: 'Individual Contributor Approach',
-        description: 'Your responses suggest an individual contributor approach may be most effective here. Apply your expertise directly while looking for opportunities to transition to team development.'
-      };
-    } else {
-      recommendation = {
-        icon: '📈',
-        title: 'Hybrid Approach', 
-        description: 'Your responses indicate a balanced approach. Consider starting with individual action for immediate needs, then shifting to team development for long-term sustainability.'
-      };
-    }
-    
-    document.getElementById('recommendation-icon').textContent = recommendation.icon;
-    document.getElementById('recommendation-title').textContent = recommendation.title;
-    document.getElementById('recommendation-description').textContent = recommendation.description;
-    
-    const pathContainer = document.getElementById('path-container');
-    pathContainer.innerHTML = '';
-    
-    Object.entries(questions).forEach(([key, question]) => {
-      const response = responses[key];
-      if (!response) return;
-      
-      const pathItem = document.createElement('div');
-      pathItem.style.cssText = `
-        background: #f9fafb;
-        padding: 1rem;
-        border-radius: 0.5rem;
-        margin-bottom: 0.75rem;
-      `;
-      pathItem.innerHTML = `
-        <h4 style="font-weight: 500; color: #111827; margin-bottom: 0.5rem;">${question.title}</h4>
-        <p style="font-size: 0.875rem; color: #6b7280; margin-bottom: 0.5rem;">${question.question}</p>
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-          <span style="color: #1d4ed8; font-weight: 500;">${response.text}</span>
-          <span style="padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 500; ${response.mindset === 'team' ? 'background: #dcfce7; color: #166534;' : 'background: #dbeafe; color: #1e40af;'}">${response.mindset === 'team' ? 'Team Leader' : 'Individual Contributor'}</span>
-        </div>
-        <p style="font-size: 0.875rem; color: #6b7280;">${response.explanation}</p>
-      `;
-      pathContainer.appendChild(pathItem);
-    });
-  }
-
-  // Event listeners
-  document.addEventListener('DOMContentLoaded', function() {
-    document.getElementById('back-button').addEventListener('click', function(e) {
-      e.preventDefault();
-      if (currentQuestionIndex > 0) {
-        currentQuestionIndex--;
-        const lastKey = questionKeys[currentQuestionIndex];
-        delete responses[lastKey];
-        showQuestion();
-      }
-    });
-
-    document.getElementById('new-scenario-btn').addEventListener('click', function() {
-      document.getElementById('scenario-selection').style.display = 'grid';
-      document.getElementById('assessment-container').style.display = 'none';
-      document.getElementById('feedback-container').style.display = 'none';
-    });
-
-    document.getElementById('restart-btn').addEventListener('click', function() {
-      startScenario(currentScenario);
-    });
-  });
-})();
-</script>
+            document.getElementById('restart-btn').addEventListener('click', function() {
+                startScenario(currentScenario);
+            });
+        });
+    </script>
+</body>
+</html>
